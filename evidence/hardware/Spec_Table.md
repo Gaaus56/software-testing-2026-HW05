@@ -17,6 +17,21 @@ Tất cả kịch bản (Load, Stress, Spike, Soak) chạy trên **một máy**.
 | GPU | NVIDIA GeForce RTX 4060 Laptop + Intel UHD (không ảnh hưởng bài test) |
 | Chế độ nguồn | Power plan "Performance", **cắm sạc khi chạy** |
 
+## Đối chiếu với dxdiag (sinh viên tự chạy lúc 17:16:12 30/11/2026)
+
+Ảnh: [`dxdiag_system.png`](dxdiag_system.png), có đồng hồ hệ thống. Toàn văn: [`dxdiag.txt`](dxdiag.txt).
+
+| Trường dxdiag | Giá trị | Khớp bảng trên |
+|---|---|---|
+| Machine name | LAPTOP-N09EAKDO | ✔ |
+| Operating System | Windows 11 Home Single Language 64-bit (10.0, Build 26300) | ✔ |
+| System Manufacturer / Model | ASUSTeK COMPUTER INC. / ASUS TUF Gaming F15 FX507VV_FX507VV | ✔ |
+| BIOS | FX507VV.332 (UEFI) | ✔ |
+| Processor | 13th Gen Intel Core i7-13620H (16 CPUs), ~2.4GHz | ✔ (16 CPUs = 16 luồng logic) |
+| Memory / Available OS Memory | 16384MB RAM / 16010MB RAM | ✔ |
+| Page File | 17855MB used, 12490MB available | Lúc chụp |
+| DirectX / DxDiag | DirectX 12 / 10.00.26100.10068 | — |
+
 ## Phần mềm
 
 | Thành phần | Phiên bản |
