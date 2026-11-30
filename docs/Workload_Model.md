@@ -28,7 +28,7 @@ Bước 6–7 chỉ chạy khi bước 5 trả 200 (If Controller). Dòng mã b�
 | Kịch bản | Think-time sau mỗi request | Thời gian nghĩ / vòng (6 khoảng) | Ước lượng thời gian 1 vòng* |
 |---|---|---|---|
 | Load, Soak | Uniform Random 1–3 s (trung bình 2 s) | khoảng 12 s | khoảng 12,5 s |
-| Stress | Uniform Random 0,5–1,5 s (trung bình 1 s) | khoảng 6 s | khoảng 6,5 s |
+| Stress | Uniform Random **0–0,2 s** (trung bình 0,1 s; hiệu chỉnh lần 2, xem mục 4) | khoảng 0,6 s | phụ thuộc độ trễ khi bão hòa |
 | Spike | Uniform Random 1–2 s (trung bình 1,5 s) | khoảng 9 s | khoảng 9,5 s |
 
 \* Cộng khoảng 0,5 s thời gian phản hồi của 7 request khi chưa bão hòa. Con số này sẽ đo lại ở lần chạy thử.
@@ -55,16 +55,33 @@ Load = 20 VU: EShop là cửa hàng nhỏ, giả định giờ cao điểm có k
 | Lockout probe | 2 thread, mỗi thread 1 tài khoản riêng, Constant Timer 10 s |
 | Listener | **Summary Report** |
 
-### Stress — `23120017_Stress_YYYYMMDD.jmx` (tải bậc thang, 5 thread group xếp chồng)
-| Thread Group | Số thread thêm | Bắt đầu sau | Ramp-up | Duration | Tổng VU sau bậc |
-|---|---|---|---|---|---|
-| Bậc 1 | 20 | 0 s | 20 s | 600 s | 20 |
-| Bậc 2 | 30 | 120 s | 20 s | 480 s | 50 |
-| Bậc 3 | 50 | 240 s | 20 s | 360 s | 100 |
-| Bậc 4 | 50 | 360 s | 20 s | 240 s | 150 |
-| Bậc 5 | 50 | 480 s | 20 s | 120 s | 200 |
+### Stress — `23120017_Stress_YYYYMMDD.jmx` (tải bậc thang, 5 thread group xếp chồng) — **đã hiệu chỉnh lần 2**
 
-- Mọi bậc kết thúc cùng lúc ở giây 600. Workflow viết một lần trong Test Fragment, gọi qua Module Controller.
+> **Vì sao đổi.** Lần chạy chính thức đầu tiên (30/11, 19:14–19:24) dùng bản 20 → 200 VU, think-time 0,5–1,5 s. Kết quả: 200 VU đạt 230 RPS, p95 4 ms, 0 lỗi, nên **không tìm được điểm gãy**. Đúng như mục 3 đã dự phòng ("chưa gãy thì thêm bậc").
+> Lượt dò hiệu chỉnh (think-time 0–0,2 s, mỗi bậc 15 s, không tính là bằng chứng):
+>
+> | VU | RPS | p50 | p95 |
+> |---|---|---|---|
+> | 100 | 940 | 3 ms | 11 ms |
+> | 300 | **1.724** | 76 ms | 138 ms |
+> | 670 | 1.613 | 242 ms | 651 ms |
+> | 1.060 | 1.474 | 520 ms | 1.267 ms |
+> | 1.500 | 1.687 | 813 ms | 1.358 ms |
+>
+> Cả lượt dò có 0 lỗi. Backend bão hòa ở khoảng **1.700 RPS**. Sau đó Node xếp hàng request: độ trễ tăng tuyến tính theo số VU, nhưng không trả lỗi.
+
+| Thread Group | Số thread thêm | Bắt đầu sau | Ramp-up | Duration | Tổng VU sau bậc | Mục đích |
+|---|---|---|---|---|---|---|
+| Bậc 1 | 50 | 0 s | 20 s | 300 s | 50 | Vùng tuyến tính |
+| Bậc 2 | 100 | 60 s | 20 s | 240 s | 150 | Gần bão hòa |
+| Bậc 3 | 150 | 120 s | 20 s | 180 s | 300 | **Điểm bão hòa** (khoảng 1.700 RPS) |
+| Bậc 4 | 300 | 180 s | 20 s | 120 s | 600 | Quá tải: độ trễ tăng, throughput đứng yên |
+| Bậc 5 | 600 | 240 s | 20 s | 60 s | 1.200 | Quá tải nặng: tiến tới ngưỡng p95 2.000 ms |
+
+- **Think-time 0–0,2 s** (thay vì 0,5–1,5 s): Stress mô phỏng lưu lượng dồn dập (bot, đợt khuyến mãi). Lý do: với nhịp người dùng thật, muốn đạt 1.700 RPS cần khoảng 2.000 thread. Khi đó JMeter, chạy chung máy, sẽ thành nút cổ chai trước backend.
+- Mỗi bậc **60 s**, tổng 5 phút. Lý do: file `.jtl` ở khoảng 1.400 RPS × 300 s là khoảng 400 nghìn dòng (khoảng 65 MB). Bậc 120 s sẽ vượt 100 MB, quá giới hạn file của GitHub.
+- Tham số đổi được: `-Jstep`, `-Jt1…t5`, `-Jthink_min`, `-Jthink_range`.
+- Mọi bậc kết thúc cùng lúc. Workflow viết một lần trong Test Fragment, gọi qua Module Controller.
 - Lockout probe: 2 thread, giống Load.
 - Listener: **Aggregate Report**.
 
@@ -91,7 +108,7 @@ Load = 20 VU: EShop là cửa hàng nhỏ, giả định giờ cao điểm có k
 | Kịch bản | Tiêu chí |
 |---|---|
 | Load | p95 **mỗi label** ≤ 500 ms; error rate ≤ 1%; thông lượng ≥ 90% mục tiêu (khoảng 9 RPS) |
-| Stress | **Điểm gãy** = bậc đầu tiên có error rate > 5% **hoặc** p95 > 2000 ms. **RPS ổn định tối đa** = thông lượng trung bình của bậc liền trước điểm gãy |
+| Stress | **Điểm gãy** = bậc đầu tiên có error rate > 5% **hoặc** p95 > 2000 ms. **Điểm bão hòa** = bậc mà RPS tăng < 10% so với bậc trước trong khi p95 tăng > 2 lần. **RPS ổn định tối đa** = RPS của bậc cao nhất còn p95 ≤ 500 ms và lỗi ≤ 1% |
 | Spike | Trong đỉnh: error rate ≤ 10%, không crash. **Hồi phục**: trong 60 s sau đỉnh, p95 về trong khoảng +20% so với pha nền |
 | Soak | Error rate ≤ 1%. p95 ba phút cuối không quá +20% so với ba phút đầu (không trôi). Báo cáo **trần RAM `node.exe`** (MB) và tốc độ tăng (MB/phút) |
 
