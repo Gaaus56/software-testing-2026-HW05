@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# JMeter: log của công cụ, file tạm, bản lưu tự động của GUI
+jmeter.log
+*.jmx.bak
+*.log
+
+# Kết quả chạy thử / chạy khi quay video (không phải bằng chứng nộp)
+results-trial/
+results-video/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.tmp
+
+# Secrets
+.env
+.env.*
+
+# Prompt log: chỉ đưa vào file zip nộp Moodle, không đẩy lên repo
+# (đề cấm chép prompt giữa sinh viên)
+ai/prompt_logs/
+
+# File zip nộp bài
+*.zip

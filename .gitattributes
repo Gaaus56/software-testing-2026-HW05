@@ -1,0 +1,4 @@
+# Bằng chứng chạy thật (.jtl, HTML dashboard) và dữ liệu CSV: giữ nguyên từng byte, Git không được đổi xuống dòng
+*.jtl -text
+*.csv -text
+results/** -text
