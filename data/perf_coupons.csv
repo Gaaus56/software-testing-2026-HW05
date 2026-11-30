@@ -1,0 +1,2 @@
+code,type,discount_value,min_order_amount,expired_at,max_uses_per_user
+PERFW2,fixed,50000,100000,2099-12-31,1000000

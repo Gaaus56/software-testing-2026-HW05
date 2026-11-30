@@ -1,0 +1,21 @@
+code,cart_total_override,expected_status,expected_message
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+EXPIRED,,400,Mã giảm giá đã hết hạn
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+KHONGTONTAI,,404,Mã giảm giá không tồn tại
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+,,400,Vui lòng nhập mã giảm giá
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+PERFW2,,200,Áp dụng thành công
+PERFW2,50000,400,Đơn hàng chưa đủ giá trị tối thiểu

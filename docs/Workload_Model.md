@@ -10,9 +10,9 @@ Nguồn: mã backend EShop commit `85af3ba` (`backend/server.js`, `backend/datab
 |---|---|---|---|---|---|
 | 1 | `01 POST /api/login` | **Auth-heavy** | `email`, `password` (users.csv) | `token`, `user_id` | 200 + `$.token` tồn tại |
 | 2 | `02 GET /api/categories` | **Read-heavy** | — | — | 200 + mảng có 3 phần tử |
-| 3 | `03 GET /api/products?search=` | **Read-heavy** | `keyword`, `min_results` (keywords.csv) | `product_id`, `price` của kết quả đầu | 200 + JSON mảng + số phần tử ≥ `min_results` |
-| 4 | `04 POST /api/cart` | **Transactional** (ghi RAM) | `product_id`, `quantity` | — | 200 + `"Added to cart"` |
-| 5 | `05 POST /api/apply-coupon` | **Transactional** (đọc DB, đếm lượt dùng) | `code`, `cart_total`, `user_id` (coupons.csv) | `coupon_id`, `final_amount` | Mã phản hồi = `expected_status` của dòng CSV; nếu 200 thì `final_amount` ≥ 0 |
+| 3 | `03 GET /api/products?search=` | **Read-heavy** | `keyword`, `expected_count` (keywords.csv) | — | 200 + JSON mảng + số phần tử = `expected_count` |
+| 4 | `04 POST /api/cart` | **Transactional** (ghi RAM) | `product_id`, `quantity` (products.csv) | — | 200 + `"Added to cart"` |
+| 5 | `05 POST /api/apply-coupon` | **Transactional** (đọc DB, đếm lượt dùng) | `code`, tổng tiền (`line_total` của products.csv, hoặc `cart_total_override` của coupons.csv), `user_id` | `coupon_id`, `final_amount` | Mã phản hồi = `expected_status` của dòng CSV; nếu 200 thì `final_amount` ≥ 0 |
 | 6 | `06 POST /api/checkout` | **Transactional** (ghi DB) | `final_amount`, địa chỉ | `orderId` | 200 + `$.orderId` |
 | 7 | `07 POST /api/coupon-usage` | **Transactional** (ghi DB) | `coupon_id` | — | 200 + `"Usage recorded"` |
 
@@ -101,11 +101,12 @@ Ngưỡng 500 ms / 2000 ms lấy theo mức chấp nhận thường dùng cho AP
 
 | File / bước | Mục đích |
 |---|---|
-| `users.csv` (khoảng 200 dòng) | Đủ cho 200 VU của Stress. Đọc chế độ *All threads, recycle*, mỗi vòng lấy dòng kế tiếp |
+| `users.csv` (200 dòng, có cột `address` cho checkout) | Đủ cho 200 VU của Stress. Đọc chế độ *All threads, recycle*, mỗi vòng lấy dòng kế tiếp |
 | `lockout_users.csv` (khoảng 10 dòng) | Tài khoản riêng cho probe. **Không trùng** users.csv, nên VU chính không bao giờ bị khóa |
-| `keywords.csv` | Từ khóa có / không có kết quả, có dấu tiếng Việt (URL-encode). **Không** chứa `'` (E3, ghi bug riêng) |
+| `keywords.csv` (12 dòng) | Từ khóa có / không có kết quả, có dấu tiếng Việt (URL-encode), kèm `expected_count` chính xác (DB reseed nên cố định). **Không** chứa `'` (E3, ghi bug riêng) |
 | `products.csv` | product_id 1–5, giá seed, số lượng |
-| `coupons.csv` | Trộn: mã perf thành công (phần lớn dòng), mã percent perf (lộ bug E6), `EXPIRED` → 400, mã không tồn tại → 404, dưới mức tối thiểu → 400 |
+| `coupons.csv` (20 dòng) | 16 dòng mã perf `PERFW2` thành công (80%) + 4 dòng từ chối đúng lý do (20%): `EXPIRED` → 400, mã không tồn tại → 404, mã rỗng → 400, dưới mức tối thiểu → 400. Bỏ mã percent: bug E6 làm `final_amount` âm, sẽ khiến error rate luôn khoảng 5% và che mất lỗi do tải. E6 được tái hiện riêng bằng 1 request trong bug report |
+| `perf_coupons.csv` (1 dòng) | Định nghĩa mã `PERFW2` (fixed 50.000 ₫, tối thiểu 100.000 ₫, 1.000.000 lượt/người) để setUp tạo |
 | setUp Thread Group | Đăng ký lại toàn bộ tài khoản trong 2 file users (DB reseed mỗi lần khởi động, E1); admin đăng nhập, tạo mã perf `max_uses_per_user` lớn qua `POST /api/admin/coupons`, để giới hạn 1–2 lượt (E5) không làm hỏng đường thành công |
 
 ## 7. Rủi ro đã biết và cách xử lý
