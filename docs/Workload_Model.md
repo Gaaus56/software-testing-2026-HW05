@@ -95,13 +95,18 @@ Load = 20 VU: EShop là cửa hàng nhỏ, giả định giờ cao điểm có k
 - Hai phút đầu là nền, giây 120–180 là đỉnh, 2 phút cuối là pha hồi phục.
 - Listener: **View Results Tree**, chế độ *Log/Display Only: Errors* để không làm chậm JMeter.
 
-### Soak — `23120017_Soak_YYYYMMDD.jmx`
+### Soak — `23120017_Soak_20261202.jmx` (chốt sau khi chạy Stress, 02/12)
 | Tham số | Giá trị |
 |---|---|
-| Thread | N = khoảng 70% số VU ở bậc ổn định cao nhất của Stress (chốt sau khi chạy Stress) |
+| Mức tải | **khoảng 70% RPS ổn định tối đa** của Stress: 0,7 × khoảng 1.290 ≈ **900 RPS** |
+| Thread | **100 VU**, think-time 0–0,2 s, giống Stress. Nội suy từ Stress: 50 VU khoảng 480 RPS, 150 VU khoảng 1.230 RPS |
 | Ramp-up / duration | 60 s / **720 s** (12 phút) |
-| Think-time | Như Load |
-| Listener | Simple Data Writer (chỉ ghi `.jtl`). Theo dõi RAM `node.exe` bằng Task Manager, ghi số mỗi 3 phút |
+| Lockout probe | 2 thread, giống các kịch bản khác |
+| Listener | Simple Data Writer (chỉ ghi kết quả, không hiển thị) |
+| Theo dõi tài nguyên | `run.ps1` ghi RAM (working set, private bytes), CPU và số luồng của `node.exe` mỗi 5 s vào `results/Soak/backend_resources.csv`, kèm ảnh Task Manager mỗi khoảng 4 phút |
+| Backend | **Restart trước khi chạy** để đo RAM từ mức sạch |
+
+Điều cần kiểm chứng: ở tải cố định, (1) p95 có trôi theo thời gian không, đặc biệt `05 apply-coupon` (bảng `coupon_usage` lớn dần, không có index); (2) RAM `node.exe` có tăng liên tục không (giỏ hàng trong RAM không bao giờ xóa, #14).
 
 ## 5. Ngưỡng đạt / không đạt
 
