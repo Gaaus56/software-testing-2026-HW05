@@ -43,7 +43,7 @@ flowchart TD
     M -- Không --> O[Cảnh báo, không chặn]
 ```
 
-Hình PNG cùng nội dung (cho bản PDF): [`T3_flowchart.png`](T3_flowchart.png).
+Flow chart viết bằng Mermaid: GitHub hiển thị trực tiếp; bản PDF (`pdf/T3_Continuous_Perf_Testing.pdf`) được render bằng Mermaid trong Chromium (`scripts/export-pdf.mjs`).
 
 ## 3. Các thành phần
 

@@ -1,39 +1,66 @@
-# HW05 – Performance Testing on EShop
+# HW05 – Performance Testing on EShop — Trần Thanh An (23120017)
 
 | | |
 |---|---|
-| Sinh viên | Trần Thanh An – 23120017 |
 | Môn | CS423 / CSC13003 – Software Testing 2026 |
-| SUT | [EShop](https://github.com/ttbhanh/eshop-sut), commit `85af3ba`, chỉ chạy backend (`:3000`) |
-| Công cụ | Apache JMeter 5.6.3 (Java 25); k6 2.4.0 (bonus) |
-| Workflow | **W2 – Tìm kiếm và dùng mã giảm giá** (mức Nặng, đã chốt với nhóm 30/11/2026) |
+| SUT | [EShop](https://github.com/ttbhanh/eshop-sut) commit `85af3ba`, chỉ backend `:3000` |
+| Workflow | **W2 – Tìm kiếm và dùng mã giảm giá** (mức Nặng; nhóm: Hương W6, Ngọc W3) |
+| Công cụ | Apache JMeter 5.6.3 (CLI) trên Java 25; Task Manager; AI: Claude Code (Opus 5.5) |
+| Máy | LAPTOP-N09EAKDO — i7-13620H, 16 GB, NVMe ([hardware](evidence/hardware/Spec_Table.md)) |
+| Repo public | https://github.com/Gaaus56/software-testing-2026-HW05 |
 
-## Workflow W2 (1 vòng lặp)
+## Self-assessment
 
-Đăng nhập → Xem danh mục → Tìm sản phẩm theo từ khóa → Thêm vào giỏ → Áp mã giảm giá → Thanh toán → Ghi lượt dùng mã
+| No. | Criteria | Grade | Self-Assessed Grade |
+|---|---|---|---|
+| 1 | Task 1 — Load testing | 30 | _…_ |
+| 2 | Task 1 — Stress testing | 20 | _…_ |
+| 3 | Task 1 — Spike testing | 20 | _…_ |
+| 4 | Task 2 — AI analysis + misinterpretation hunt (with correct values from raw logs) | 10 | _…_ |
+| 5 | Task 3 — Continuous Performance Testing proposal (G9.6) | 10 | _…_ |
+| 6 | Agent Skills | 10 | _…_ |
+| | **Total** | **100** | _…_ |
 
-| Nhóm endpoint | Endpoint |
-|---|---|
-| Auth-heavy | `POST /api/login` |
-| Read-heavy | `GET /api/categories`, `GET /api/products?search=` |
-| Transactional | `POST /api/cart`, `POST /api/apply-coupon`, `POST /api/checkout`, `POST /api/coupon-usage` |
-
-## Cấu trúc repo
-
-| Thư mục | Nội dung |
-|---|---|
-| `plans/` | Test plan JMeter `23120017_{Load,Stress,Spike,Soak}_YYYYMMDD.jmx` |
-| `data/` | File CSV dữ liệu (tài khoản, từ khóa, mã giảm giá, sản phẩm) |
-| `results/` | File `.jtl` raw và thư mục HTML dashboard của từng lần chạy chính thức |
-| `evidence/` | Ảnh JMeter + resource monitor, hardware report (dxdiag), bảng cấu hình máy |
-| `docs/` | Report chính, Task 2 (phân tích AI), Task 3 (continuous performance testing), Bug report, Agent Skill |
-| `ai/` | AI Audit Report, AI Critique, form AI-03/AI-04 |
-| `.claude/skills/` | Agent Skill |
+Lý do trừ điểm: **không có video demo** (Task 1) và **không có video demo Agent Skill**, do hết thời gian trước hạn nộp.
 
 ## Test summary
 
-_Điền sau khi chạy xong: kịch bản, nhóm endpoint, ngưỡng chịu tải (soak), bug, link video._
+| Kịch bản | Plan | Tải | Mẫu (không tính SETUP) | Lỗi | RPS | p95 | Kết luận |
+|---|---|---|---|---|---|---|---|
+| Load | [`23120017_Load_20261130.jmx`](plans/23120017_Load_20261130.jmx) | 20 VU, 6 phút | 3.933 | 0 | 10,9 | 6 ms | Đạt mọi ngưỡng |
+| Stress | [`23120017_Stress_20261130.jmx`](plans/23120017_Stress_20261130.jmx) | 50 → 1.200 VU, 5 bậc × 60 s | 315.646 | 0 | tối đa 1.292 | 239 ms ở 300 VU; 1.610 ms ở 1.200 VU | Bão hòa ở 150 → 300 VU |
+| Spike | [`23120017_Spike_20261130.jmx`](plans/23120017_Spike_20261130.jmx) | 10 VU + đột biến 150 VU trong 5 s | 9.374 | 0 | 8 → 126 → 8 | 4–6 ms | Hấp thụ trọn, hồi phục ngay |
+| Soak | [`23120017_Soak_20261202.jmx`](plans/23120017_Soak_20261202.jmx) | 100 VU, 12 phút | _…_ | _…_ | _…_ | _…_ | _…_ |
 
-## Tự đánh giá
+- **Nhóm endpoint đã phủ:**
+  - auth-heavy: `POST /api/login` mỗi vòng, cộng Lockout probe sai mật khẩu;
+  - read-heavy: `GET /api/categories`, `GET /api/products?search=`;
+  - transactional: `POST /api/cart`, `/api/apply-coupon`, `/api/checkout`, `/api/coupon-usage`.
+- **Ngưỡng chịu tải (endurance threshold) trên LAPTOP-N09EAKDO:** _…_
+- **Bug / issue hiệu năng:** 2 issue mới + bình luận vào 6 issue cũ ([Bug_Report.md](docs/Bug_Report.md)). 0 lỗi 5xx / crash do tải.
+- **Video demo:** không có (xem Self-assessment).
 
-_Điền khi nộp._
+## Tài liệu nộp (đề mục 14)
+
+| Yêu cầu | File |
+|---|---|
+| Report chính (MD + PDF) gồm performance report và critique phân tích AI | [`docs/HW05_Report.md`](docs/HW05_Report.md); chi tiết: [Workload_Model](docs/Workload_Model.md), [Plan_Review](docs/Plan_Review.md), [Lockout_Reset](docs/Lockout_Reset.md), [results/](docs/results/), [Task 2](docs/T2_AI_Analysis.md), [Task 3](docs/T3_Continuous_Perf_Testing.md); PDF trong `pdf/` |
+| 3 test plan (+ Soak), đúng quy ước tên | [`plans/`](plans/) |
+| Dữ liệu CSV | [`data/`](data/README.md) |
+| 3 file `.jtl` raw + 3 thư mục HTML report | `results/<Load\|Stress\|Spike>/*.jtl`, `results/<…>/html/index.html`; Soak: `results/Soak/` (repo lưu `.jtl.gz`, zip có `.jtl` gốc) |
+| Ảnh resource monitor (tool + Task Manager cùng khung) và hardware | [`evidence/screenshots/`](evidence/screenshots/), [`evidence/hardware/`](evidence/hardware/) (dxdiag + bảng cấu hình) |
+| AI Critique + AI Audit Report (MD + PDF) | [`ai/AI_Critique.md`](ai/AI_Critique.md), [`ai/AI_Audit_Report.md`](ai/AI_Audit_Report.md), form [AI-03](ai/forms/AI-03_Disclosure_Form.md), [AI-04](ai/forms/AI-04_Reflective_Statement.md) (AI Category 4); prompt log `ai/prompt_logs/` (chỉ có trong zip) |
+| Git commit log | [`git_log.txt`](git_log.txt) |
+| Bug report + ảnh trang Issues | [`docs/Bug_Report.md`](docs/Bug_Report.md), `evidence/issues/` |
+| Agent Skill | [`.claude/skills/jmeter-perf-workflow/`](.claude/skills/jmeter-perf-workflow/SKILL.md), mô tả [`docs/Agent_Skill.md`](docs/Agent_Skill.md) |
+
+## Chạy lại
+
+```powershell
+# Terminal 1: backend EShop (DB reseed mỗi lần khởi động)
+cd ..\eshop-sut\backend ; node server.js
+# Terminal 2: repo này (JMeter 5.6.3 trong PATH hoặc JMETER_HOME)
+.\scripts\run.ps1 -Scenario Load          # Load | Stress | Spike | Soak; -Trial để chạy thử rút gọn
+.\scripts\reset-lockout.ps1               # giữa các kịch bản
+python -I scripts/analyze_jtl.py results/Load/23120017_Load_20261130.jtl --window 60
+```

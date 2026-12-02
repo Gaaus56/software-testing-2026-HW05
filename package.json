@@ -1,0 +1,13 @@
+{
+  "name": "software-testing-2026-hw05",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HW05 Performance Testing on EShop (23120017). Node chỉ dùng để xuất tài liệu Markdown sang PDF.",
+  "scripts": {
+    "pdf": "node scripts/export-pdf.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "markdown-it": "^14.1.0"
+  }
+}
