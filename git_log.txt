@@ -76,3 +76,7 @@ f043862 2026-12-02 08:34 Tran Thanh An
     [T1][bugs] Add issue numbers #122 #123 and GitHub Issues screenshots
 879c8dd 2026-12-02 08:54 Tran Thanh An
     [report] Export PDFs of report, results, AI documents and forms
+9d4de0e 2026-12-02 08:54 Tran Thanh An
+    [report] Add git commit log
+14f1ab1 2026-12-02 09:04 Tran Thanh An
+    [report] Note soak JTL is submitted as gzip due to size limits
