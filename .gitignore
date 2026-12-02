@@ -29,5 +29,5 @@ ai/prompt_logs/
 *.zip
 
 # Soak .jtl khoảng 110 MB > giới hạn 100 MB/file của GitHub: repo lưu bản nén .jtl.gz,
-# file .jtl gốc đầy đủ nằm trong file zip nộp Moodle
+# zip nộp Moodle cũng dùng bản .jtl.gz (giới hạn 20 MB)
 results/Soak/*.jtl

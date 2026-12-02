@@ -56,7 +56,7 @@ Lý do trừ điểm:
 | Report chính (MD + PDF) gồm performance report và critique phân tích AI | [`docs/HW05_Report.md`](docs/HW05_Report.md); chi tiết: [Workload_Model](docs/Workload_Model.md), [Plan_Review](docs/Plan_Review.md), [Lockout_Reset](docs/Lockout_Reset.md), [results/](docs/results/), [Task 2](docs/T2_AI_Analysis.md), [Task 3](docs/T3_Continuous_Perf_Testing.md); PDF trong `pdf/` |
 | 3 test plan (+ Soak), đúng quy ước tên | [`plans/`](plans/) |
 | Dữ liệu CSV | [`data/`](data/README.md) |
-| 3 file `.jtl` raw + 3 thư mục HTML report | `results/<Load\|Stress\|Spike>/*.jtl`, `results/<…>/html/index.html`; Soak: `results/Soak/` (repo lưu `.jtl.gz`, zip có `.jtl` gốc) |
+| 3 file `.jtl` raw + 3 thư mục HTML report | `results/<Load\|Stress\|Spike>/*.jtl`, `results/<…>/html/index.html`; Soak: `results/Soak/23120017_Soak_20261202.jtl.gz` (gzip của `.jtl` raw, đủ 555.553 dòng; giải nén bằng 7-Zip / `gzip -d`). Repo và zip đều lưu bản `.gz`, vì file gốc 92,7 MB vượt giới hạn 100 MB/file của GitHub và 20 MB của Moodle |
 | Ảnh resource monitor (tool + Task Manager cùng khung) và hardware | [`evidence/screenshots/`](evidence/screenshots/), [`evidence/hardware/`](evidence/hardware/) (dxdiag + bảng cấu hình) |
 | AI Critique + AI Audit Report (MD + PDF) | [`ai/AI_Critique.md`](ai/AI_Critique.md), [`ai/AI_Audit_Report.md`](ai/AI_Audit_Report.md), form [AI-03](ai/forms/AI-03_Disclosure_Form.md), [AI-04](ai/forms/AI-04_Reflective_Statement.md) (AI Category 4); prompt log `ai/prompt_logs/` (chỉ có trong zip) |
 | Git commit log | [`git_log.txt`](git_log.txt) |

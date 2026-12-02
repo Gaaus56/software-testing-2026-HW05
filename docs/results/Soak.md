@@ -2,7 +2,7 @@
 
 - **Lần chạy chính thức:** 02/12/2026 07:59:52 → 08:11:52 (12 phút), máy LAPTOP-N09EAKDO. Backend **restart trước khi chạy** (PID 8892, RAM bắt đầu 45 MB).
 - **Bằng chứng:**
-  - `.jtl` raw: 555.553 dòng, 92,7 MB. Repo lưu bản nén [`23120017_Soak_20261202.jtl.gz`](../../results/Soak/23120017_Soak_20261202.jtl.gz) (5,6 MB, đủ 555.553 dòng); file gốc nằm trong zip nộp bài.
+  - `.jtl` raw: 555.553 dòng, 92,7 MB. Repo và file zip nộp bài lưu bản nén gzip [`23120017_Soak_20261202.jtl.gz`](../../results/Soak/23120017_Soak_20261202.jtl.gz) (5,6 MB, đủ 555.553 dòng, giải nén ra đúng file raw). Lý do: giới hạn 100 MB/file của GitHub và 20 MB của Moodle.
   - [HTML dashboard](../../results/Soak/html/index.html).
   - RAM/CPU của `node.exe` đo mỗi 5 s: [`backend_resources.csv`](../../results/Soak/backend_resources.csv) (152 lần đo).
   - Ảnh `evidence/screenshots/Soak_01…09`.
