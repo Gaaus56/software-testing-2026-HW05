@@ -13,15 +13,19 @@
 
 | No. | Criteria | Grade | Self-Assessed Grade |
 |---|---|---|---|
-| 1 | Task 1 — Load testing | 30 | _…_ |
-| 2 | Task 1 — Stress testing | 20 | _…_ |
-| 3 | Task 1 — Spike testing | 20 | _…_ |
-| 4 | Task 2 — AI analysis + misinterpretation hunt (with correct values from raw logs) | 10 | _…_ |
-| 5 | Task 3 — Continuous Performance Testing proposal (G9.6) | 10 | _…_ |
-| 6 | Agent Skills | 10 | _…_ |
-| | **Total** | **100** | _…_ |
+| 1 | Task 1 — Load testing | 30 | 24 |
+| 2 | Task 1 — Stress testing | 20 | 17 |
+| 3 | Task 1 — Spike testing | 20 | 15 |
+| 4 | Task 2 — AI analysis + misinterpretation hunt (with correct values from raw logs) | 10 | 9 |
+| 5 | Task 3 — Continuous Performance Testing proposal (G9.6) | 10 | 9 |
+| 6 | Agent Skills | 10 | 6 |
+| | **Total** | **100** | **80** |
 
-Lý do trừ điểm: **không có video demo** (Task 1) và **không có video demo Agent Skill**, do hết thời gian trước hạn nộp.
+Lý do trừ điểm:
+- **Không có video demo** (Task 1, đề mục 6) và **không có video demo Agent Skill** (đề mục 7), do hết thời gian trước hạn nộp. Mỗi kịch bản Task 1 trừ khoảng 15–20%; Skill trừ 4/10.
+- **Spike:** đỉnh chỉ khoảng 10% năng lực bão hòa nên không gây áp lực thật (đã tự nêu trong [Spike.md](docs/results/Spike.md)).
+- **Stress:** lần chạy 1 không chạm điểm gãy, phải hiệu chỉnh và chạy lại (C9). Không có lỗi 5xx nào, nên điểm gãy xác định bằng độ trễ.
+- **Task 2 / Task 3:** chưa chạy lại để kiểm chứng đề xuất index sau khi sửa.
 
 ## Test summary
 
@@ -42,7 +46,7 @@ Lý do trừ điểm: **không có video demo** (Task 1) và **không có video 
   - **không giữ được 12 phút**: hệ thống tự hạ xuống khoảng **525 RPS** (p95 khoảng 250 ms) và vẫn đang giảm, nên ngưỡng bền vững thấp hơn 525 RPS;
   - **trần RAM khoảng 122 MB** working set (140 MB private), CPU `node.exe` khoảng 1,1 nhân bão hòa;
   - **0 lỗi** ở mọi kịch bản.
-- **Bug / issue hiệu năng:** 2 issue mới + bình luận vào 6 issue cũ ([Bug_Report.md](docs/Bug_Report.md)). 0 lỗi 5xx / crash do tải.
+- **Bug / issue hiệu năng:** 2 issue mới ([#122](https://github.com/angquoc/software-testing-2026-HW02-group/issues/122) hiệu năng, [#123](https://github.com/angquoc/software-testing-2026-HW02-group/issues/123) chức năng) + bình luận vào 5 issue cũ #90, #91, #96, #100, #14 ([Bug_Report.md](docs/Bug_Report.md)). 0 lỗi 5xx / crash do tải.
 - **Video demo:** không có (xem Self-assessment).
 
 ## Tài liệu nộp (đề mục 14)

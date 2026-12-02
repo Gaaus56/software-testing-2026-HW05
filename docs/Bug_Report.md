@@ -4,14 +4,18 @@
 - **Máy:** LAPTOP-N09EAKDO.
 - **Nơi báo:** GitHub Issues của repo nhóm `angquoc/software-testing-2026-HW02-group`, theo quy ước README nhóm mục 7.4: tiêu đề `[MSSV][FR-xx][API][Scenario]`, label `hw: HW05`, `platform: api`, `scenario: *`, `severity: *`, `pool: *`.
 - **Bug đã có issue từ HW02:** không tạo issue mới, chỉ **bình luận "HW05"** kèm số liệu.
-- Ảnh trang Issues: `evidence/issues/` (sinh viên chụp sau khi đăng).
+- Ảnh trang Issues và từng issue / bình luận: [`evidence/issues/`](../evidence/issues/):
+  - `Issues_list_HW05.png` (danh sách);
+  - `P1_issue_122.png`, `F1_issue_123.png`;
+  - `C1_comment_90.png`, `C1_comment_91.png`, `C2_comment_96.png`, `C3_comment_100.png`, `C4_comment_14.png`;
+  - ảnh tái hiện `F1_search_quote_500.png`, `C2_percent_coupon.png`.
 
 ## Tổng hợp
 
 | # | Loại | Endpoint | Kịch bản lộ ra | Severity | Issue |
 |---|---|---|---|---|---|
-| P1 | **Hiệu năng (mới)** | `POST /api/apply-coupon` | Stress, Soak | medium | _#… (sinh viên tạo)_ |
-| F1 | **Chức năng (mới)** | `GET /api/products?search=` | Load (dữ liệu), tái hiện bằng 1 request | high | _#… (sinh viên tạo)_ |
+| P1 | **Hiệu năng (mới)** | `POST /api/apply-coupon` | Stress, Soak | medium | [#122](https://github.com/angquoc/software-testing-2026-HW02-group/issues/122) |
+| F1 | **Chức năng (mới)** | `GET /api/products?search=` | Load (dữ liệu), tái hiện bằng 1 request | high | [#123](https://github.com/angquoc/software-testing-2026-HW02-group/issues/123) |
 | C1 | Bình luận | `POST /api/login` (khóa tài khoản) | Load / Stress / Spike (Lockout probe) | — | #90, #91 |
 | C2 | Bình luận | `POST /api/apply-coupon` (mã percent) | Bị loại khỏi tải (C9 không liên quan); tái hiện 1 request | — | #96 |
 | C3 | Bình luận | `POST /api/apply-coupon` (tin `total_amount`, `user_id` của client) | Load (dòng CSV `cart_total_override`) | — | #98, #100 |
@@ -21,7 +25,7 @@ Số bug: **2 issue mới** (1 hiệu năng, 1 chức năng) + **4 bình luận*
 
 ---
 
-## P1 — `POST /api/apply-coupon` chậm nhất và gãy riêng ở 1.200 VU; bảng `coupon_usage` không có index
+## P1 — [#122](https://github.com/angquoc/software-testing-2026-HW02-group/issues/122) `POST /api/apply-coupon` chậm nhất và gãy riêng ở 1.200 VU; bảng `coupon_usage` không có index
 
 **Tiêu đề:** `[23120017][FR-09][API][Stress][Soak] POST /api/apply-coupon chậm dần theo số lượt dùng mã (COUNT(*) trên coupon_usage không có index), p95 vượt 2 s ở 1.200 VU`
 **Label:** `severity: medium`, `pool: B`, `platform: api`, `scenario: stress`, `scenario: soak`, `kind: performance`, `hw: HW05`
@@ -49,7 +53,7 @@ Số bug: **2 issue mới** (1 hiệu năng, 1 chức năng) + **4 bình luận*
 
 ---
 
-## F1 — Từ khóa tìm kiếm có dấu `'` làm `GET /api/products?search=` trả 500 kèm lỗi SQL thô
+## F1 — [#123](https://github.com/angquoc/software-testing-2026-HW02-group/issues/123) Từ khóa tìm kiếm có dấu `'` làm `GET /api/products?search=` trả 500 kèm lỗi SQL thô
 
 **Tiêu đề:** `[23120017][FR-05][API][Load] GET /api/products?search= trả 500 và lộ thông báo lỗi SQLite khi từ khóa chứa dấu nháy đơn`
 **Label:** `severity: high`, `pool: A`, `platform: api`, `scenario: load`, `hw: HW05`
@@ -71,23 +75,23 @@ curl.exe -i "http://localhost:3000/api/products?search=a%27b"
 
 ## Bình luận vào issue cũ (ghi rõ "HW05")
 
-**C1 → #90 và #91 (khóa tài khoản):**
+**C1 → [#90](https://github.com/angquoc/software-testing-2026-HW02-group/issues/90) và [#91](https://github.com/angquoc/software-testing-2026-HW02-group/issues/91) (khóa tài khoản), đã bình luận 02/12:**
 - Lockout probe (2 thread, 10 tài khoản riêng, 1 lần sai mỗi 10 s) cho kết quả: Load 401 ×30 / 403 ×40, Spike 401 ×28 / 403 ×30. Lần sai thứ 2 đã khóa, đúng như #90, và khóa kéo dài khoảng 180 s (#91).
 - **Phát hiện thêm:** khi khóa tự hết hạn, `login_attempts` **không** về 0. Lúc reset sau Load (00:39:02), 0 tài khoản đang khóa nhưng 9 tài khoản còn bộ đếm > 0. Hệ quả: tài khoản bị khóa ngay ở lần sai **đầu tiên** sau khi hết hạn khóa. Ảnh `Reset_01_before_Stress.png`, [docs/Lockout_Reset.md](Lockout_Reset.md).
 - Không VU chính nào (200 tài khoản, luôn đúng mật khẩu) nhận 401/403 trong 329.000 mẫu.
 
-**C2 → #96 (mã percent tính sai):** HW05 đã **loại mã percent khỏi CSV tải**. Lý do: `final_amount` âm sẽ khiến khoảng 5% vòng lặp lỗi ở mọi mức tải và che mất lỗi do tải (Workload_Model mục 6). Tái hiện đơn lẻ:
+**C2 → [#96](https://github.com/angquoc/software-testing-2026-HW02-group/issues/96) (mã percent tính sai), đã bình luận:** HW05 đã **loại mã percent khỏi CSV tải**. Lý do: `final_amount` âm sẽ khiến khoảng 5% vòng lặp lỗi ở mọi mức tải và che mất lỗi do tải (Workload_Model mục 6). Tái hiện đơn lẻ:
 ```powershell
 curl.exe -s -X POST http://localhost:3000/api/apply-coupon -H "Content-Type: application/json" -d '{\"code\":\"SAVE10\",\"total_amount\":6000000}'
 ```
 Kết quả trả `discount_amount` âm (`floor(6000000 × (1 − 10))`).
 
-**C3 → #98 và #100:**
+**C3 → [#100](https://github.com/angquoc/software-testing-2026-HW02-group/issues/100) (liên quan #98), đã bình luận:**
 - Perf test xác nhận `apply-coupon` **không cần JWT**, và điều kiện tối thiểu dùng `total_amount` do client gửi.
 - Dòng CSV `PERFW2, cart_total_override = 50000` đi vào nhánh "chưa đủ giá trị tối thiểu" dù giỏ thật trị giá ≥ 4 triệu.
 - Ngược lại, client có thể gửi tổng tiền lớn để qua ngưỡng.
 
-**C4 → #14 (giỏ không xóa sau thanh toán):**
+**C4 → [#14](https://github.com/angquoc/software-testing-2026-HW02-group/issues/14) (giỏ không xóa sau thanh toán), đã bình luận:**
 - RAM `node.exe` tăng từ 57 MB (Load) lên **177 MB** ở Stress 1.200 VU (ảnh `Stress_04_1200VU.png`). Mỗi vòng thêm 1 phần tử vào `userCarts[userId]`, không bao giờ xóa.
 - Số liệu Soak 12 phút: xem `docs/results/Soak.md` và `results/Soak/backend_resources.csv`.
 

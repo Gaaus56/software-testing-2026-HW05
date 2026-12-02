@@ -113,9 +113,9 @@ AI (Claude Code) sinh từng plan theo prompt riêng. Bản gốc được commi
 
 Xem [Bug_Report.md](Bug_Report.md):
 - **2 issue mới:**
-  - P1 hiệu năng: `apply-coupon` thiếu index;
-  - F1 chức năng: từ khóa có `'` gây 500 và lộ lỗi SQL.
-- **Bình luận "HW05"** vào #90, #91, #96, #98, #100, #14.
+  - P1 hiệu năng (#122): `apply-coupon` thiếu index;
+  - F1 chức năng (#123): từ khóa có `'` gây 500 và lộ lỗi SQL.
+- **Bình luận "HW05"** vào #90, #91, #96, #100, #14.
 - **Không có** lỗi 5xx hay crash nào do tải trên khoảng 329.000 mẫu.
 
 ## 6. Task 2 — AI phân tích log và săn lỗi đọc sai
