@@ -1,0 +1,78 @@
+eb96ac6 2026-11-30 16:38 Tran Thanh An
+    [setup] Init repo structure, gitignore and prompt log exporter
+b33b748 2026-11-30 17:11 Tran Thanh An
+    [T1][env] Add hardware spec table and environment limits
+940c001 2026-11-30 17:11 Tran Thanh An
+    [T1][design] Add workload model and scenario parameters for W2
+9332bab 2026-11-30 17:23 Tran Thanh An
+    [T1][env] Add dxdiag hardware report and cross-check with spec table
+eee74fd 2026-11-30 17:44 Tran Thanh An
+    [T1][data] Add CSV test data for accounts, keywords, products and coupons
+cf53fc2 2026-11-30 17:46 Tran Thanh An
+    [Load][plan] Add AI-generated load test plan
+4f0c506 2026-11-30 18:12 Tran Thanh An
+    [Stress][plan] Add AI-generated stress test plan
+2387071 2026-11-30 18:12 Tran Thanh An
+    [Spike][plan] Add AI-generated spike test plan
+b7bb627 2026-11-30 18:40 Tran Thanh An
+    [Load][review] Fix ignore-status assertions, think-time scope and error handling
+9870c46 2026-11-30 18:40 Tran Thanh An
+    [Stress][review] Refactor steps to module controller and fix assertions
+8ab8237 2026-11-30 18:40 Tran Thanh An
+    [Spike][review] Fix ignore-status assertions and think-time scope
+89d6917 2026-11-30 18:45 Tran Thanh An
+    [setup] Add official run script, lockout reset script and report config
+4d26cb0 2026-11-30 19:46 Tran Thanh An
+    [Stress][review] Recalibrate stress steps to 50-1200 VU after saturation probe
+b08e2c7 2026-12-02 00:58 Tran Thanh An
+    [Stress][review] Fix Aggregate Report listener class name
+4e7cd28 2026-12-02 01:16 Tran Thanh An
+    [Load][run] Add load run JTL, HTML report and screenshots
+0946bb4 2026-12-02 01:16 Tran Thanh An
+    [Stress][run] Add stress run JTL, HTML report, screenshots and lockout reset steps
+755dcf4 2026-12-02 01:16 Tran Thanh An
+    [Spike][run] Add spike run JTL, HTML report and screenshots
+48f6b97 2026-12-02 01:22 Tran Thanh An
+    [Spike][run] Retake View Results Tree screenshot with loaded samples
+d3a4cbe 2026-12-02 01:23 Tran Thanh An
+    [Load][result] Add JTL analysis script and load results against thresholds
+138d73a 2026-12-02 01:23 Tran Thanh An
+    [Stress][result] Record saturation point and max stable throughput
+d6280ed 2026-12-02 01:23 Tran Thanh An
+    [Spike][result] Record spike absorption and recovery
+b735746 2026-12-02 01:25 Tran Thanh An
+    [setup] Record backend RAM/CPU every 5 s during runs and gzip policy for soak JTL
+547452b 2026-12-02 01:25 Tran Thanh An
+    [Soak][plan] Add soak test plan at 70% of max stable throughput
+e77ce2d 2026-12-02 08:01 Tran Thanh An
+    [T1][bugs] Add bug report with new issues and comments for existing issues
+da25a34 2026-12-02 08:01 Tran Thanh An
+    [T3][proposal] Add continuous performance testing proposal with trade-offs
+b3d91b1 2026-12-02 08:03 Tran Thanh An
+    [skill] Add jmeter-perf-workflow skill with reviewed templates and checklist
+53537b5 2026-12-02 08:06 Tran Thanh An
+    [report] Add main report, README test summary and PDF export script
+6afe2a5 2026-12-02 08:06 Tran Thanh An
+    [report] Add AI critique and AI audit report draft
+e1db887 2026-12-02 08:06 Tran Thanh An
+    [forms] Fill AI-03 disclosure and AI-04 reflective statement
+380c468 2026-12-02 08:07 Tran Thanh An
+    [report] Fix spike sample count to exclude setUp samples
+666cf3f 2026-12-02 08:21 Tran Thanh An
+    [Soak][run] Add soak run JTL (gzip), HTML report, backend resource log and screenshots
+9dbcfa2 2026-12-02 08:21 Tran Thanh An
+    [Soak][result] Record endurance threshold and throughput degradation over time
+4c1ed11 2026-12-02 08:21 Tran Thanh An
+    [report] Fill soak endurance threshold into README, main report and bug P1
+fa8ef84 2026-12-02 08:32 Tran Thanh An
+    [T2][analysis] Add verbatim AI analysis of JTL logs from a separate session
+6a0abe0 2026-12-02 08:32 Tran Thanh An
+    [T2][review] Correct AI misinterpretations with values from raw JTL
+f055b94 2026-12-02 08:32 Tran Thanh An
+    [T2][optimize] Classify AI optimization proposals as feasible or hallucinated
+f043862 2026-12-02 08:34 Tran Thanh An
+    [report] Add Task 2 findings to main report, AI audit and critique
+9905e90 2026-12-02 08:54 Tran Thanh An
+    [T1][bugs] Add issue numbers #122 #123 and GitHub Issues screenshots
+879c8dd 2026-12-02 08:54 Tran Thanh An
+    [report] Export PDFs of report, results, AI documents and forms
