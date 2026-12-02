@@ -164,3 +164,43 @@ Lỗi nằm ở **diễn giải** và **suy diễn vượt quá dữ liệu**:
 - AI tính phân vị **trên toàn bộ `.jtl`** (Stress p95 = 1.146 ms) chứ không chép từ HTML dashboard.
 - Dashboard của JMeter ghi p95 Stress = **1.756 ms**, vì chỉ tính trên **20.000 mẫu cuối** (`jmeter.reportgenerator.statistic_window`; đã kiểm bằng cách tính lại 20.000 mẫu cuối: 1.756 ms). AI không có dashboard nên tránh được bẫy này. Một AI đọc dashboard sẽ báo p95 Stress sai **53%**.
 
+## C. Đề xuất tối ưu của AI: feasible hay hallucinated
+
+Căn cứ: mã `backend/server.js`, `backend/database.js`, `package.json` (EShop `85af3ba`) và số liệu HW05.
+
+| # | Đề xuất của AI | Phân loại | Lý do (dẫn mã / số liệu) |
+|---|---|---|---|
+| 1 | SQLite **WAL** + `synchronous=NORMAL` + `busy_timeout` | **Feasible một phần** | `database.js` không đặt PRAGMA nào nên thêm được. `synchronous=NORMAL` giảm fsync cho `INSERT` của checkout / coupon-usage (Load: avg 5,0 ms so với 1,2–1,9 ms của request đọc). **Nhưng** lập luận "ghi khóa cả file và chặn mọi lượt đọc" không áp dụng: backend chỉ có **một** kết nối, mọi câu lệnh đã đi tuần tự trên kết nối đó. `busy_timeout` vô nghĩa vì không có kết nối thứ hai và 0 lỗi `SQLITE_BUSY` trong cả 4 lần chạy |
+| 2a | Index `coupon_usage(coupon_id, user_id)` | **Feasible: có bằng chứng mạnh nhất** | Truy vấn `COUNT(*)` ở `apply-coupon` lọc đúng 2 cột này, bảng chỉ có PK `id` (`database.js` dòng 41–46). Soak: p95 `05` tăng 8,8× theo số dòng. Đây là issue P1 |
+| 2b | Index `users(email)` | Feasible, lợi ích nhỏ | `login` lọc `WHERE email = ?`, cột không có index; nhưng bảng chỉ khoảng 212 dòng mỗi lần reseed |
+| 2c | Index `orders(user_id)` | Feasible nhưng **không liên quan** W2 | Chỉ `GET /api/orders/my-orders` dùng (không có trong workflow). Checkout chỉ `INSERT` |
+| 2d | Index **UNIQUE `coupons(code)`** | **Hallucinated (đã có)** | `code TEXT UNIQUE` đã tạo index tự động (`database.js` dòng 31) |
+| 2e | Index **`cart(user_id)`** | **Hallucinated** | **Không có bảng `cart`**. Giỏ hàng là object trong RAM `const userCarts = {}` (`server.js` dòng 14) |
+| 3 | **FTS5** cho tìm kiếm | **Hallucinated (lợi ích)** | Bảng `products` có **5 dòng**, `LIKE` quét 5 dòng. p95 `03 search` ngang `02 categories` (bảng 3 dòng) ở mọi bậc (Stress 1.200 VU: 1.303 so với 1.296 ms). Vấn đề thật của search là **SQL injection** (issue F1), không phải tốc độ |
+| 4 | **Cache** categories / kết quả search | Feasible | `categories` 3 dòng tĩnh, khoảng 1/7 traffic. Cache bỏ được một lượt truy vấn trên kết nối SQLite dùng chung, giảm hàng đợi của các request khác |
+| 5 | Prepared statement; **gộp checkout + coupon-usage vào một transaction**; `UPDATE coupons SET used = used + 1 WHERE used < max` | **Hallucinated** | Bảng `coupons` **không có cột `used`** (lượt dùng được đếm bằng số dòng `coupon_usage`). Checkout và coupon-usage là **2 API riêng** do client gọi lần lượt, nên không gộp chung transaction được nếu không đổi thiết kế API |
+| 6 | `better-sqlite3`, pool kết nối đọc, tăng `UV_THREADPOOL_SIZE` | **Hallucinated cho mã này** | `package.json` dùng `sqlite3` với **một** `new sqlite3.Database` dùng chung, không có pool để tăng. Tăng threadpool không song song hóa được một handle SQLite. `better-sqlite3` là API **đồng bộ**, nên sẽ chặn event loop, xấu hơn dưới tải |
+| 7 | Node **cluster / PM2** nhiều worker | **Không khả thi nếu giữ nguyên kiến trúc** | Giỏ hàng nằm trong RAM của tiến trình (`userCarts`). Nhiều worker thì mỗi worker một giỏ riêng, `GET /api/cart` sai. Phải chuyển giỏ sang DB / Redis trước. SQLite vẫn chỉ có một writer |
+| 8 | **Rate limit / backpressure** khoảng 1.000 RPS, trả 503 nhanh | Feasible (ý tưởng); **ngưỡng sai** | Thêm middleware Express được. Ở 600–1.200 VU, p95 1,3–1,6 s với 0 lỗi, nên từ chối sớm tốt hơn. Nhưng ngưỡng 1.000 RPS cao hơn mức bền vững (M1); theo Soak nên khoảng ≤ 500 RPS |
+| 9 | **bcrypt async**; bỏ `console.log` đồng bộ trên hot path | **Hallucinated** | Không có bcrypt: `server.js` so mật khẩu **dạng rõ** `user.password === password` (đây là lỗ hổng bảo mật khác, issue #121). Chỉ có `console.log` lúc khởi động (`server.js` dòng 571), không có trong handler |
+| 10 | Chạy JMeter trên máy khác, non-GUI | Feasible | Đúng với giới hạn đã ghi ([Spec_Table.md](../evidence/hardware/Spec_Table.md)). Lần chạy chính thức đã dùng CLI non-GUI |
+
+**Tổng hợp:** 14 đề xuất (đếm riêng từng index):
+- **6 feasible**: 1 (một phần), 2a, 2b, 2c, 4, 10;
+- **1 feasible về ý tưởng nhưng sai ngưỡng**: 8;
+- **6 hallucinated**: 2d, 2e, 3, 5, 6, 9;
+- **1 không khả thi nếu không đổi kiến trúc**: 7.
+
+**Vì sao AI hallucinate.**
+- AI không có mã nguồn (đúng như nó tự ghi chú), nên đề xuất theo "bộ backend Node + SQLite điển hình": có bảng `cart`, có bcrypt, có cột `used`, có thể chạy nhiều worker.
+- Nó đặt giả thuyết thành khuyến nghị cụ thể (tên cột, câu SQL) mà không đánh dấu mức tin cậy.
+- Thứ tự ưu tiên AI đưa ra ("WAL → index → cache → rate limit") đặt WAL lên đầu. Trong khi đó, số liệu Soak chỉ ra **index `coupon_usage`** mới là thay đổi có bằng chứng.
+
+**Thứ tự đề xuất sau review:**
+1. index `coupon_usage(coupon_id, user_id)`;
+2. cache `categories`;
+3. `synchronous=NORMAL`;
+4. rate limit khoảng 500 RPS;
+5. sửa SQL injection ở search (bảo mật, issue F1).
+
+Sau đó chạy lại Soak để kiểm chứng: p95 `05` không còn tăng theo thời gian, và throughput giữ được ở phút 12.
