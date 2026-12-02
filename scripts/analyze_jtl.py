@@ -5,7 +5,9 @@ Cách chạy:
 
 - Bỏ mẫu có label bắt đầu bằng "SETUP" (đăng ký tài khoản, tạo mã perf), giống bộ lọc của HTML dashboard.
 - Phân vị tính theo nearest-rank: giá trị thứ ceil(p × n) trong danh sách elapsed đã sắp xếp.
-  JMeter dashboard dùng thuật toán nội suy khác nên có thể lệch ±1 ms; dùng script này để trích "giá trị đúng" ở Task 2.
+  Aggregate Report (GUI) của JMeter tính trên toàn bộ mẫu: khớp script ±1 ms. HTML dashboard thì tính phân vị chỉ trên
+  20.000 mẫu CUỐI (jmeter.reportgenerator.statistic_window = 20000), nên lệch lớn khi lần chạy có > 20.000 mẫu
+  (Stress, Soak). Dùng script này để trích "giá trị đúng" ở Task 2.
 - RPS = số mẫu / (thời điểm kết thúc mẫu cuối − thời điểm bắt đầu mẫu đầu), tính trên mẫu đã lọc.
 - Nếu có file backend_resources.csv cùng thư mục (do run.ps1 ghi), in thêm bảng RAM/CPU của tiến trình backend.
 """
