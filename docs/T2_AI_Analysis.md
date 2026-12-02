@@ -143,3 +143,24 @@ Thứ tự nên làm: **(1) WAL → (2) index → (4) cache → (8) rate limit**
 
 Nếu bạn cần, tôi có thể đóng gói báo cáo này thành một trang HTML có biểu đồ RPS và p95 theo thời gian để nộp hoặc chia sẻ.
 
+## B. Review: AI đọc sai / hiểu sai số liệu ở đâu (giá trị đúng trích từ `.jtl` raw)
+
+**Đánh giá chung.** Phần số liệu thô AI tính phần lớn **đúng**:
+- bảng theo endpoint của Load, bảng 5 bậc Stress, ba pha Spike khớp `analyze_jtl.py` trong khoảng ±1 ms / ±0,5% RPS;
+- AI tự bỏ mẫu SETUP và tự nhận ra mã 400/404/401/403 là phản hồi nghiệp vụ hợp lệ.
+
+Lỗi nằm ở **diễn giải** và **suy diễn vượt quá dữ liệu**:
+
+| # | AI nói (Phần A) | Giá trị / sự thật đúng (nguồn) | Loại lỗi và giải thích |
+|---|---|---|---|
+| M1 | "**RPS tối đa nên cho phép: khoảng 1.000 RPS**, tức khoảng 80% của điểm knee … SLO tải đỉnh còn dư địa"; Load: "Không thấy độ trễ tăng dần nên **không có dấu hiệu rò rỉ bộ nhớ hay suy giảm theo thời gian**" | Soak `23120017_Soak_20261202.jtl` (100 VU cố định, khoảng 900 RPS): RPS theo phút **974 → 908 → … → 553 → 525**, p95 **44 → 253 ms** (phút 2 → 12), 0 lỗi. Hệ thống **không giữ được** 900 RPS trong 12 phút | **Suy diễn vượt dữ liệu.** Ngưỡng 1.000 RPS được rút ra từ các bậc Stress dài 60 s, và kết luận "không suy giảm" được rút ra từ Load 20 VU (10,9 RPS, khoảng 1% năng lực). Không file nào trong 3 file cho phép kết luận về độ bền ở tải cao. Ngưỡng AI đề xuất cao gần **gấp đôi** mức hệ thống còn giữ được sau 12 phút (khoảng 525 RPS) |
+| M2 | "Mọi endpoint chậm lên gần như đồng đều … nút cổ chai là tài nguyên dùng chung … **chứ không phải một query riêng lẻ** nào"; apply-coupon chậm vì "có thể chạy nhiều query" | Stress bậc 1.200 VU: p95 `05 apply-coupon` **2.028 ms** so với `02 categories` 1.296 ms (**1,56×**), là label duy nhất vượt 2 s. Soak: p95 `05` tăng **43 → 379 ms (8,8×)** khi `coupon_usage` tăng khoảng 67.249 dòng (= số mẫu `07`). Mã: **một** truy vấn `SELECT COUNT(*) FROM coupon_usage WHERE coupon_id=? AND user_id=?` trên bảng **không có index**, chạy trên **một** `sqlite3.Database` dùng chung (`database.js` dòng 5) | **Suy luận nhân quả sai.** "Mọi endpoint chậm cùng nhau" là hệ quả, không phải bằng chứng loại trừ: một truy vấn chậm trên kết nối SQLite duy nhất giữ chậm mọi truy vấn sau nó. AI chỉ có số liệu một thời điểm cho mỗi bậc nên không thấy độ trễ của `05` **tăng theo kích thước bảng** |
+| M3 | "`L1` trả 401 rồi chuyển sang 403. Như vậy cơ chế khóa tài khoản (lockout) **hoạt động đúng**" | Đặc tả FR-02 (README EShop): khóa sau **3** lần sai, trong **30 s**. Thực tế: khóa ở lần sai thứ **2**, kéo dài khoảng **180 s** (issue #90, #91; [Lockout_Reset.md](Lockout_Reset.md): 8/10 tài khoản vẫn khóa sau khoảng 80 s) | **Sai oracle.** AI coi "có chuyển 401 → 403" là đúng mà không có đặc tả. Log chỉ chứng minh cơ chế khóa *tồn tại*, không chứng minh nó *đúng ngưỡng* |
+| M4 | Stress "RPS TB **1.051**"; bậc 1.200 VU "RPS **1.195**" | **1.047,1 RPS** = 315.646 mẫu / 301,4 s (từ `timeStamp` mẫu đầu đến `timeStamp + elapsed` mẫu cuối). Bậc 1.200 VU (cửa sổ 240–300 s): **1.199,2 RPS** = 71.949 mẫu / 60 s | **Sai cách tính mẫu số thời gian** (lệch khoảng 0,4%). Nhiều khả năng AI lấy thời gian đến lúc *bắt đầu* mẫu cuối, bỏ phần `elapsed` của nó, hoặc chia theo cửa sổ khác. Không đổi kết luận, nhưng cho thấy cần nói rõ công thức |
+| M5 | Little's Law ở 1.200 VU: "1.200 VU / 1.195 RPS ≈ 1,0 s mỗi request, xấp xỉ 843 ms độ trễ cộng think time" | `allThreads` = **1.202** (gồm 2 thread Lockout probe), think-time Stress = Uniform 0–200 ms (trung bình 100 ms). Avg bậc 5 = 843 ms → 843 + 100 = 943 ms. Còn 1.202 / 1.199 = 1,002 s | **Áp dụng thiếu dữ kiện.** Phần chênh khoảng 60 ms là thời gian chờ ở phía JMeter (tranh CPU cùng máy), không phải độ trễ server. AI nêu hạn chế "JMeter và server cùng laptop" nhưng không gắn nó vào phép tính này |
+| M6 | apply-coupon p99 Load "**4,2**", checkout p99 "**7,4**" | Nearest-rank trên `.jtl`: **5 ms** và **8 ms** | **Khác định nghĩa phân vị, không phải đọc sai.** AI dùng nội suy tuyến tính. Ở mức 1–8 ms, chênh 1 ms nằm trong độ phân giải của cột `elapsed` (ms nguyên). Ghi lại để chỉ rõ báo cáo dùng định nghĩa nào |
+
+**Điểm AI làm đúng mà dễ sai:**
+- AI tính phân vị **trên toàn bộ `.jtl`** (Stress p95 = 1.146 ms) chứ không chép từ HTML dashboard.
+- Dashboard của JMeter ghi p95 Stress = **1.756 ms**, vì chỉ tính trên **20.000 mẫu cuối** (`jmeter.reportgenerator.statistic_window`; đã kiểm bằng cách tính lại 20.000 mẫu cuối: 1.756 ms). AI không có dashboard nên tránh được bẫy này. Một AI đọc dashboard sẽ báo p95 Stress sai **53%**.
+
