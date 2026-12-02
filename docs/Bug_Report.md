@@ -10,7 +10,7 @@
 
 | # | Loại | Endpoint | Kịch bản lộ ra | Severity | Issue |
 |---|---|---|---|---|---|
-| P1 | **Hiệu năng (mới)** | `POST /api/apply-coupon` | Stress (+ Soak) | medium | _#… (sinh viên tạo)_ |
+| P1 | **Hiệu năng (mới)** | `POST /api/apply-coupon` | Stress, Soak | medium | _#… (sinh viên tạo)_ |
 | F1 | **Chức năng (mới)** | `GET /api/products?search=` | Load (dữ liệu), tái hiện bằng 1 request | high | _#… (sinh viên tạo)_ |
 | C1 | Bình luận | `POST /api/login` (khóa tài khoản) | Load / Stress / Spike (Lockout probe) | — | #90, #91 |
 | C2 | Bình luận | `POST /api/apply-coupon` (mã percent) | Bị loại khỏi tải (C9 không liên quan); tái hiện 1 request | — | #96 |
@@ -23,8 +23,8 @@ Số bug: **2 issue mới** (1 hiệu năng, 1 chức năng) + **4 bình luận*
 
 ## P1 — `POST /api/apply-coupon` chậm nhất và gãy riêng ở 1.200 VU; bảng `coupon_usage` không có index
 
-**Tiêu đề:** `[23120017][FR-09][API][Stress] POST /api/apply-coupon p95 vượt 2 s ở 1.200 VU, chậm hơn mọi endpoint khác do COUNT(*) trên coupon_usage không có index`
-**Label:** `severity: medium`, `pool: B`, `platform: api`, `scenario: stress`, `kind: performance`, `hw: HW05`
+**Tiêu đề:** `[23120017][FR-09][API][Stress][Soak] POST /api/apply-coupon chậm dần theo số lượt dùng mã (COUNT(*) trên coupon_usage không có index), p95 vượt 2 s ở 1.200 VU`
+**Label:** `severity: medium`, `pool: B`, `platform: api`, `scenario: stress`, `scenario: soak`, `kind: performance`, `hw: HW05`
 
 **Bằng chứng** (`results/Stress/23120017_Stress_20261130.jtl`, chạy 02/12/2026 00:39:48–00:44:50; số trích bằng `scripts/analyze_jtl.py`). p95 (ms) theo bậc:
 
@@ -39,7 +39,8 @@ Số bug: **2 issue mới** (1 hiệu năng, 1 chức năng) + **4 bình luận*
 **Nguyên nhân (đọc mã `backend/server.js`, `database.js`):**
 - `apply-coupon` chạy `SELECT COUNT(*) as usage_count FROM coupon_usage WHERE coupon_id = ? AND user_id = ?`.
 - Bảng `coupon_usage` chỉ có khóa chính `id`, **không có index** trên `(coupon_id, user_id)`. Mỗi vòng mua thành công ghi thêm 1 dòng (`POST /api/coupon-usage`), nên bảng tăng khoảng 37.800 dòng trong 5 phút Stress.
-- Truy vấn quét toàn bảng nên chậm dần theo thời gian chạy. Soak kiểm chứng xu hướng này ở tải cố định (xem `docs/results/Soak.md`).
+- Truy vấn quét toàn bảng nên chậm dần theo thời gian chạy.
+- **Soak xác nhận** (100 VU cố định, 12 phút, backend restart trước): p95 của `apply-coupon` tăng **43 → 379 ms** khi bảng tăng khoảng 67.000 dòng. Throughput của cả hệ thống giảm **974 → 525 RPS**, và mọi endpoint chậm theo. Lý do: backend dùng một kết nối SQLite nên truy vấn chậm giữ chậm các truy vấn khác ([Soak.md](results/Soak.md), ảnh `Soak_08_html_response_times.png`).
 
 **Kỳ vọng:** độ trễ không phụ thuộc số lượt dùng mã tích lũy của toàn hệ thống.
 **Đề xuất:** `CREATE INDEX idx_coupon_usage_coupon_user ON coupon_usage(coupon_id, user_id);`

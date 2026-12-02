@@ -71,7 +71,7 @@ AI (Claude Code) sinh từng plan theo prompt riêng. Bản gốc được commi
 | Load | 00:30–00:36 | 3.933 | **0** | 10,9 | **6 ms** (label cao nhất 7 ms) | ✅ Đạt mọi ngưỡng ([Load.md](results/Load.md)) |
 | Stress | 00:39–00:44 | 315.646 | **0** | 1.047 (TB) | 1.146 ms (toàn lần chạy) | Bão hòa ở 150 → 300 VU; **RPS ổn định tối đa khoảng 1.290** ([Stress.md](results/Stress.md)) |
 | Spike | 00:47–00:52 | 9.162 | **0** | 8 → **126** → 8 | 4–6 ms | ✅ Hấp thụ trọn, hồi phục ngay ([Spike.md](results/Spike.md)) |
-| Soak | _(điền sau khi chạy)_ | | | | | ([Soak.md](results/Soak.md)) |
+| Soak | 07:59–08:11 | 555.341 | **0** | 974 → **525** (TB 771) | 44 → 253 ms theo phút | ❌ Suy giảm theo thời gian ([Soak.md](results/Soak.md)) |
 
 **Stress theo bậc** (trích từ `.jtl` bằng `scripts/analyze_jtl.py`):
 
@@ -85,7 +85,24 @@ AI (Claude Code) sinh từng plan theo prompt riêng. Bản gốc được commi
 - `apply-coupon` là label duy nhất vượt ngưỡng gãy 2 s. Nguyên nhân: `COUNT(*)` trên bảng `coupon_usage` không có index, bảng lớn dần.
 - RAM `node.exe`: 57 MB (Load) → 177 MB (Stress 1.200 VU).
 
-**Ngưỡng chịu tải (endurance threshold) trên LAPTOP-N09EAKDO:** _(điền sau Soak: RPS ổn định tối đa, p95, trần RAM)_.
+**Ngưỡng chịu tải (endurance threshold) trên LAPTOP-N09EAKDO** (Soak 100 VU, 12 phút, backend restart trước khi chạy):
+
+| Chỉ số | Giá trị |
+|---|---|
+| RPS ổn định ngắn hạn (60 s) | khoảng **1.290 RPS** (Stress, 300 VU) |
+| RPS duy trì khoảng 5 phút, p95 < 65 ms | khoảng **900 RPS** |
+| RPS duy trì 12 phút | **không giữ được 900**: còn khoảng **525 RPS** ở phút 12 (p95 253 ms), vẫn đang giảm → ngưỡng bền vững < 525 RPS |
+| Trần RAM `node.exe` | khoảng **122 MB** working set / 140 MB private bytes (đi ngang từ phút 3) |
+| CPU `node.exe` | khoảng **105–119% của 1 nhân** (luồng sự kiện bão hòa) |
+| Lỗi | **0** / 555.341 mẫu |
+
+- Mọi endpoint chậm dần cùng tỉ lệ, kể cả `04 cart` vốn không chạm DB. `05 apply-coupon` tăng nhiều nhất (p95 43 → 379 ms).
+- Giả thuyết khớp với dữ liệu: bảng `coupon_usage` tăng khoảng 67.000 dòng, không có index. Truy vấn `COUNT(*)` quét toàn bảng trên **một kết nối SQLite duy nhất**, nên giữ chậm mọi truy vấn khác.
+- RAM không rò đáng kể trong 12 phút.
+
+**Lưu ý đọc HTML dashboard:**
+- Phân vị trong bảng Statistics chỉ tính trên **20.000 mẫu cuối** (`jmeter.reportgenerator.statistic_window`). Ví dụ dashboard Stress ghi p95 1.756 ms, trong khi toàn lần chạy là 1.146 ms.
+- Mọi số trong report này trích từ `.jtl` raw bằng `scripts/analyze_jtl.py`, tính trên toàn bộ mẫu.
 
 **Bằng chứng:**
 - `results/<Kịch bản>/*.jtl` (raw đầy đủ) và `results/<Kịch bản>/html/` (dashboard có tiêu đề "run by 23120017 on LAPTOP-N09EAKDO");

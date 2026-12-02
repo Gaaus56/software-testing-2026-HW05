@@ -30,13 +30,18 @@ Lý do trừ điểm: **không có video demo** (Task 1) và **không có video 
 | Load | [`23120017_Load_20261130.jmx`](plans/23120017_Load_20261130.jmx) | 20 VU, 6 phút | 3.933 | 0 | 10,9 | 6 ms | Đạt mọi ngưỡng |
 | Stress | [`23120017_Stress_20261130.jmx`](plans/23120017_Stress_20261130.jmx) | 50 → 1.200 VU, 5 bậc × 60 s | 315.646 | 0 | tối đa 1.292 | 239 ms ở 300 VU; 1.610 ms ở 1.200 VU | Bão hòa ở 150 → 300 VU |
 | Spike | [`23120017_Spike_20261130.jmx`](plans/23120017_Spike_20261130.jmx) | 10 VU + đột biến 150 VU trong 5 s | 9.162 | 0 | 8 → 126 → 8 | 4–6 ms | Hấp thụ trọn, hồi phục ngay |
-| Soak | [`23120017_Soak_20261202.jmx`](plans/23120017_Soak_20261202.jmx) | 100 VU, 12 phút | _…_ | _…_ | _…_ | _…_ | _…_ |
+| Soak | [`23120017_Soak_20261202.jmx`](plans/23120017_Soak_20261202.jmx) | 100 VU, 12 phút | 555.341 | 0 | 974 → 525 (TB 771) | 44 → 253 ms theo phút (toàn lần 106 ms) | ❌ Suy giảm theo thời gian ở tải cố định |
 
 - **Nhóm endpoint đã phủ:**
   - auth-heavy: `POST /api/login` mỗi vòng, cộng Lockout probe sai mật khẩu;
   - read-heavy: `GET /api/categories`, `GET /api/products?search=`;
   - transactional: `POST /api/cart`, `/api/apply-coupon`, `/api/checkout`, `/api/coupon-usage`.
-- **Ngưỡng chịu tải (endurance threshold) trên LAPTOP-N09EAKDO:** _…_
+- **Ngưỡng chịu tải (endurance threshold) trên LAPTOP-N09EAKDO** ([Soak.md](docs/results/Soak.md)):
+  - ngắn hạn khoảng **1.290 RPS** (Stress 300 VU, p95 239 ms);
+  - duy trì khoảng **900 RPS** được khoảng 5 phút (p95 < 65 ms);
+  - **không giữ được 12 phút**: hệ thống tự hạ xuống khoảng **525 RPS** (p95 khoảng 250 ms) và vẫn đang giảm, nên ngưỡng bền vững thấp hơn 525 RPS;
+  - **trần RAM khoảng 122 MB** working set (140 MB private), CPU `node.exe` khoảng 1,1 nhân bão hòa;
+  - **0 lỗi** ở mọi kịch bản.
 - **Bug / issue hiệu năng:** 2 issue mới + bình luận vào 6 issue cũ ([Bug_Report.md](docs/Bug_Report.md)). 0 lỗi 5xx / crash do tải.
 - **Video demo:** không có (xem Self-assessment).
 
