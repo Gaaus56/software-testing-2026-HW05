@@ -70,7 +70,7 @@ AI (Claude Code) sinh từng plan theo prompt riêng. Bản gốc được commi
 |---|---|---|---|---|---|---|
 | Load | 00:30–00:36 | 3.933 | **0** | 10,9 | **6 ms** (label cao nhất 7 ms) | ✅ Đạt mọi ngưỡng ([Load.md](results/Load.md)) |
 | Stress | 00:39–00:44 | 315.646 | **0** | 1.047 (TB) | 1.146 ms (toàn lần chạy) | Bão hòa ở 150 → 300 VU; **RPS ổn định tối đa khoảng 1.290** ([Stress.md](results/Stress.md)) |
-| Spike | 00:47–00:52 | 9.374 | **0** | 8 → **126** → 8 | 4–6 ms | ✅ Hấp thụ trọn, hồi phục ngay ([Spike.md](results/Spike.md)) |
+| Spike | 00:47–00:52 | 9.162 | **0** | 8 → **126** → 8 | 4–6 ms | ✅ Hấp thụ trọn, hồi phục ngay ([Spike.md](results/Spike.md)) |
 | Soak | _(điền sau khi chạy)_ | | | | | ([Soak.md](results/Soak.md)) |
 
 **Stress theo bậc** (trích từ `.jtl` bằng `scripts/analyze_jtl.py`):

@@ -29,7 +29,7 @@ Lý do trừ điểm: **không có video demo** (Task 1) và **không có video 
 |---|---|---|---|---|---|---|---|
 | Load | [`23120017_Load_20261130.jmx`](plans/23120017_Load_20261130.jmx) | 20 VU, 6 phút | 3.933 | 0 | 10,9 | 6 ms | Đạt mọi ngưỡng |
 | Stress | [`23120017_Stress_20261130.jmx`](plans/23120017_Stress_20261130.jmx) | 50 → 1.200 VU, 5 bậc × 60 s | 315.646 | 0 | tối đa 1.292 | 239 ms ở 300 VU; 1.610 ms ở 1.200 VU | Bão hòa ở 150 → 300 VU |
-| Spike | [`23120017_Spike_20261130.jmx`](plans/23120017_Spike_20261130.jmx) | 10 VU + đột biến 150 VU trong 5 s | 9.374 | 0 | 8 → 126 → 8 | 4–6 ms | Hấp thụ trọn, hồi phục ngay |
+| Spike | [`23120017_Spike_20261130.jmx`](plans/23120017_Spike_20261130.jmx) | 10 VU + đột biến 150 VU trong 5 s | 9.162 | 0 | 8 → 126 → 8 | 4–6 ms | Hấp thụ trọn, hồi phục ngay |
 | Soak | [`23120017_Soak_20261202.jmx`](plans/23120017_Soak_20261202.jmx) | 100 VU, 12 phút | _…_ | _…_ | _…_ | _…_ | _…_ |
 
 - **Nhóm endpoint đã phủ:**
