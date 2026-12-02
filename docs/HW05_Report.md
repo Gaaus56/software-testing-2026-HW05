@@ -120,7 +120,25 @@ Xem [Bug_Report.md](Bug_Report.md):
 
 ## 6. Task 2 — AI phân tích log và săn lỗi đọc sai
 
-_(Điền sau khi có bản phân tích của phiên AI riêng.)_ Chi tiết: [T2_AI_Analysis.md](T2_AI_Analysis.md).
+Một **phiên Claude Code mới**, ở thư mục chỉ chứa 3 file `.jtl` (không có mã nguồn, không có kết quả của sinh viên), được yêu cầu phân tích log, đề xuất SLO và cách tối ưu. Output lưu nguyên văn. Chi tiết: [T2_AI_Analysis.md](T2_AI_Analysis.md).
+
+**AI đọc sai / hiểu sai** (giá trị đúng trích từ `.jtl` raw):
+
+| # | AI nói | Giá trị đúng | Loại lỗi |
+|---|---|---|---|
+| M1 | Cho phép tối đa khoảng 1.000 RPS; Load "không có dấu hiệu suy giảm theo thời gian" | Soak 100 VU: RPS 974 → **525**, p95 44 → **253 ms** sau 12 phút | Suy diễn độ bền từ các bậc 60 s và từ tải 1% |
+| M2 | "Mọi endpoint chậm đồng đều → không phải một query riêng lẻ" | p95 `apply-coupon` 2.028 ms (1,56× label khác) ở 1.200 VU; Soak tăng 43 → 379 ms theo số dòng `coupon_usage` | Suy luận nhân quả sai (một truy vấn chậm trên kết nối SQLite duy nhất kéo chậm tất cả) |
+| M3 | Lockout "hoạt động đúng" | Đặc tả: khóa sau 3 lần / 30 s; thực tế: lần 2 / khoảng 180 s (#90, #91) | Sai oracle |
+| M4 | Stress RPS TB 1.051, bậc 1.200 VU 1.195 | **1.047,1** (315.646 / 301,4 s); **1.199,2** (71.949 / 60 s) | Sai mẫu số thời gian |
+| M5 | Little's Law: 1.200 / 1.195 ≈ 843 ms + think | 1.202 thread (có 2 probe); 843 + 100 = 943 ms, còn khoảng 60 ms là chờ phía JMeter | Thiếu dữ kiện môi trường |
+| M6 | p99 apply-coupon Load 4,2 ms | 5 ms (nearest-rank) | Khác định nghĩa phân vị |
+
+- AI **không** mắc bẫy dashboard: HTML dashboard tính phân vị trên 20.000 mẫu cuối (p95 Stress 1.756 so với 1.146 ms thật).
+- **Đề xuất tối ưu** (14 mục, kiểm bằng mã nguồn):
+  - **6 feasible**: index `coupon_usage(coupon_id, user_id)` có bằng chứng mạnh nhất; cache categories; `synchronous=NORMAL`; index `users(email)`; …
+  - **6 hallucinated**: bảng `cart` không tồn tại; cột `coupons.used` không tồn tại; bcrypt không có; FTS5 cho bảng 5 dòng; pool / `better-sqlite3`; index `coupons(code)` đã có sẵn do UNIQUE;
+  - **1 sai ngưỡng**: rate limit 1.000 RPS;
+  - **1 không khả thi** nếu không đổi kiến trúc: cluster, vì giỏ hàng nằm trong RAM.
 
 ## 7. Task 3 — Continuous Performance Testing
 

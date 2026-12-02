@@ -36,13 +36,14 @@
 | 20 | 01:15 02/12 | Kiểm ảnh lần chạy 2 và commit | 3 commit `[run]`, `Lockout_Reset.md` |
 | 21 | 01:21 02/12 | Result và plan Soak | `analyze_jtl.py`, 3 commit `[result]`, plan Soak |
 | 22 | 07:59 02/12 | Làm các phần còn lại khi chạy Soak; bỏ video | Bug report, Task 3, Agent Skill, report, các form AI |
-| 23+ | 02/12 | Soak result, Task 2 review, nộp bài | _(xem prompt log)_ |
+| 23 | 08:17 02/12 | Đã chạy Soak; đổi tên ảnh; thư mục chạy Task 2; file issue | Soak result (ngưỡng chịu tải), phát hiện dashboard tính phân vị trên 20.000 mẫu cuối, thư mục `T2_analysis` tách biệt, file issue điền sẵn |
+| 24 | 02/12 | Đã xong Task 2; cần link issue điền sẵn | Lưu nguyên văn phân tích, review M1–M6, phân loại 14 đề xuất; link form issue điền sẵn |
 
 ### Phiên phân tích Task 2 (phiên Claude Code riêng, không có ngữ cảnh phiên chính)
 
 | # | Thời gian | Prompt | AI làm gì |
 |---|---|---|---|
-| 1 | 02/12 | Phân tích 3 file `.jtl`, đề xuất ngưỡng và tối ưu (nguyên văn trong `docs/T2_AI_Analysis.md`) | Bản phân tích được lưu nguyên văn, sau đó sinh viên review |
+| 1 | 08:26 02/12 | Phân tích 3 file `.jtl`, đề xuất ngưỡng và tối ưu (nguyên văn trong `docs/T2_AI_Analysis.md`, log `ai/prompt_logs/23120017_HW05_prompt_log_T2_session.md`) | Bảng số liệu Load / Stress / Spike, SLO, 10 nhóm đề xuất tối ưu |
 
 ## 2. Instructions (read before filling)
 
@@ -71,11 +72,18 @@
 | 10 | Prompt 22 | `docs/Bug_Report.md` | VALID | Mỗi bug có tái hiện, nguyên nhân trong mã, severity theo quy tắc nhóm (§5.5) | Sinh viên tự đăng issue / bình luận |
 | 11 | Prompt 22 | `docs/T3_Continuous_Perf_Testing.md` | VALID | Căn cứ trên số liệu thật của HW05; có flow chart, đánh đổi | — |
 | 12 | Prompt 22 | Skill `jmeter-perf-workflow` | INCOMPLETE | Quy tắc lấy từ lỗi thật; chưa có video demo | Chấp nhận thiếu video |
-| 13 | Phiên Task 2 | `docs/T2_AI_Analysis.md` (phân tích `.jtl`) | _(điền sau review)_ | | |
+| 13 | Phiên Task 2, 08:26 02/12 | `docs/T2_AI_Analysis.md` phần A (phân tích `.jtl`) | INCOMPLETE | Số liệu thô đúng ±1 ms; nhưng suy diễn độ bền sai (M1), nhân quả sai (M2), oracle sai (M3); 6/14 đề xuất tối ưu hallucinated so với mã thật | Review M1–M6 bằng `analyze_jtl.py` + Soak; phân loại feasible / hallucinated bằng mã nguồn |
 
 ## 4. Summary of AI Accuracy
 
-_(Điền sau khi review Task 2.)_
+| Metric | Count | Percentage |
+|---|---|---|
+| Total AI-generated artifacts audited | 13 | 100 % |
+| VALID (correct, accepted as-is) | 9 | 69 % |
+| INVALID (wrong; rejected / sửa toàn bộ) | 1 | 8 % |
+| INCOMPLETE (acceptable after edits) | 3 | 23 % |
+
+Ở mức test plan: 3 plan AI sinh có **10 chỗ phải sửa** (C1–C10), sửa cả 10. Ở mức phân tích log (Task 2): 6 chỗ đọc sai hoặc hiểu sai (M1–M6), **6/14 đề xuất tối ưu là hallucinated**.
 
 ## 5. Conclusion — When should AI be used (or not)?
 
